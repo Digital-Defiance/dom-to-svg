@@ -8,16 +8,27 @@ const RASTERIZE_STORAGE_KEY = "dom-to-svg:rasterizeFonts";
  * Toggle DevTools-style inspect mode.
  * Hover highlights the element (box-model overlay) + DOM tooltip;
  * ↑ parent · ↓ first child · click to convert · Esc cancels.
+ *
+ * By default the SVG is downloaded and copied to the clipboard. A host that wants
+ * the result itself (for example another extension) can pass `onConvert`:
+ *
+ * @param {{
+ *   onConvert?: (svg: string, element: Element) => void | Promise<void>,
+ *   label?: string,
+ * }} [options]
+ *   `onConvert` replaces the download and clipboard step. `label` replaces the
+ *   "dom-to-svg" prefix on the on-page messages.
  */
-export function toggleInspect() {
+export function toggleInspect(options = {}) {
   if (globalThis[STATE_KEY]?.active) {
     teardown();
     return;
   }
-  start();
+  start(options);
 }
 
-function start() {
+function start(options = {}) {
+  const label = options.label || "dom-to-svg";
   const state = {
     active: true,
     selected: null,
@@ -74,15 +85,20 @@ function start() {
     teardown();
     if (!target) return;
 
-    const toast = showToast("dom-to-svg: converting…");
+    const toast = showToast(`${label}: converting…`);
     try {
       const svg = await elementToSvg(target, { rasterizeFonts });
-      await exportSvg(svg, target);
-      toast.textContent = "dom-to-svg: copied & downloaded";
+      if (options.onConvert) {
+        await options.onConvert(svg, target);
+        toast.textContent = `${label}: done`;
+      } else {
+        await exportSvg(svg, target);
+        toast.textContent = `${label}: copied & downloaded`;
+      }
       setTimeout(() => toast.remove(), 2200);
     } catch (err) {
-      console.error("[dom-to-svg]", err);
-      toast.textContent = `dom-to-svg: ${err.message || err}`;
+      console.error(`[${label}]`, err);
+      toast.textContent = `${label}: ${err.message || err}`;
       setTimeout(() => toast.remove(), 4000);
     }
   };

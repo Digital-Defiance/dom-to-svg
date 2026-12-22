@@ -7,7 +7,7 @@
   "files": [
     "manifest.json",
     "icons/",
-    "src/background.js",
+    "src/",
     "dist/inject.js"
   ],
   "scripts": {
