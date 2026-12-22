@@ -23,6 +23,13 @@ After editing `src/`, run `npm run build` (or `npm run build:watch`) and **Reloa
 
 API option: `elementToSvg(el, { rasterizeFonts: true })`.
 
+Another extension can reuse the hover-and-click picker and receive the SVG itself, instead of the download and clipboard step:
+
+```js
+import { toggleInspect } from "dom-to-svg/src/content.js";
+toggleInspect({ onConvert: async (svg, element) => { /* use the SVG */ }, label: "my-extension" });
+```
+
 ## Store package
 
 ```bash
